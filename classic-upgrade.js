@@ -4,8 +4,8 @@
   else {root.BelanjawanRandom=api;api.install();}
 })(typeof window!=='undefined'?window:globalThis,function(){
   'use strict';
-  const SET_COUNT = 15;
-  const KEY = 'ibj-belanjawan-set-cycle-v8';
+  const SET_COUNT = 16;
+  const KEY = 'ibj-belanjawan-set-cycle-v9';
   function install(){
     if(typeof document==='undefined'||typeof artwork==='undefined')return;
     $('timed').checked=true;
@@ -17,7 +17,7 @@
         last=saved.last;
       }
     }catch{}
-    const intro=document.querySelector('header p');intro.textContent='Ilustrasi asal Belanjawan 2027. Terdapat 15 set, dengan 10 perbezaan dalam setiap set. Ketik perbezaan pada gambar bawah.';
+    const intro=document.querySelector('header p');intro.textContent='Ilustrasi asal Belanjawan 2027. Terdapat 16 set, dengan 10 perbezaan dalam setiap set. Ketik perbezaan pada gambar bawah.';
     const hint=document.createElement('p');hint.id='random-note';hint.textContent='Cari perubahan pada objek, papan tanda, aksesori, watak dan warna.';document.querySelector('.setup').after(hint);
     const label=document.createElement('p');label.id='round-info';$('game').prepend(label);
     const reveal=$('reveal');

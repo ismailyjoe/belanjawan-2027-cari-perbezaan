@@ -11,7 +11,7 @@ async function main(){
  const art=await loadImage(imageData('artwork')),patches=await loadImage(imageData('colourPatches'));
  const native=createCanvas(art.width,art.height).getContext('2d');
  native.drawImage(art,0,0);
- const setCount=15;
+ const setCount=16;
  const layouts=[];
  const locations=new Set();
  for(let id=1;id<=setCount;id++){
@@ -174,8 +174,8 @@ async function main(){
   assert.equal(state('phase'),'won');
  }
  assert.equal(tested.size,setCount);
- console.log('PASS: all 150 answer tiles contain visible edits and all 150 tap targets score.');
- console.log('PASS: 15-set rotation without repeats, including the cycle boundary.');
+ console.log('PASS: all 160 answer tiles contain visible edits and all 160 tap targets score.');
+ console.log('PASS: 16-set rotation without repeats, including the cycle boundary.');
  console.log('PASS: original engine plus upgrade: real canvas rendering, scoring, duplicate handling, answers, restart, timer expiry, manual ending, zoom and pinch suppression.');
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});
