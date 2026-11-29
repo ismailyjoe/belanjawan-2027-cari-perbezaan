@@ -11,9 +11,10 @@ async function main(){
  const art=await loadImage(imageData('artwork')),patches=await loadImage(imageData('colourPatches'));
  const native=createCanvas(art.width,art.height).getContext('2d');
  native.drawImage(art,0,0);
+ const setCount=14;
  const layouts=[];
  const locations=new Set();
- for(let id=1;id<=10;id++){
+ for(let id=1;id<=setCount;id++){
   const {width,height,answers,atlas}=JSON.parse(fs.readFileSync('sets/'+id+'.json','utf8'));
   assert.deepEqual([width,height],[art.width,art.height]);
   assert.equal(answers.length,10);
@@ -42,13 +43,17 @@ async function main(){
   }
   assert.equal(nextOffset,image.height);
   const layout=new Set(answers.map(({location})=>location));
-  for(const prior of layouts){
+  if(id>10){
+   const tested=JSON.parse(fs.readFileSync('ujian/sets/'+(id-10)+'.json','utf8'));
+   assert.deepEqual({width,height,answers,atlas},tested);
+  }
+  for(const prior of layouts.slice(id>10?10:0)){
    assert.ok([...layout].filter(location=>prior.has(location)).length<=6,'Sets must differ in at least four locations');
   }
   layouts.push(layout);
   for(const location of layout)locations.add(location);
  }
- assert.equal(layouts.length,10);
+ assert.equal(layouts.length,setCount);
  assert.ok(locations.size>=20,'Use at least 20 distinct edit locations across the set rotation');
  const base=createCanvas(983,750);base.getContext('2d').drawImage(art,0,0,983,750);
  const valid=R.prepare(base,patches,createCanvas);
@@ -154,13 +159,13 @@ async function main(){
  canvas.listeners.pointerup(event('pointerup',11,target.x+60,target.y));
  canvas.listeners.pointerup(event('pointerup',10,target.x-30,target.y));
  assert.equal(state('found.size'),0);assert.ok(state('zoom')>1);
- for(let i=6;i<11;i++)await click('restart');
+ for(let i=6;i<setCount+1;i++)await click('restart');
  const loaded=requests.filter(r=>r.url.startsWith('sets/')).map(r=>r.url);
- assert.equal(loaded.length,11);
- assert.equal(new Set(loaded.slice(0,10)).size,10);
- assert.notEqual(loaded[9],loaded[10]);
+ assert.equal(loaded.length,setCount+1);
+ assert.equal(new Set(loaded.slice(0,setCount)).size,setCount);
+ assert.notEqual(loaded[setCount-1],loaded[setCount]);
  const tested=new Set();
- for(let i=0;tested.size<10 && i<19;i++){
+ for(let i=0;tested.size<setCount && i<2*setCount-1;i++){
   await click('restart');
   const current=requests.filter(r=>r.url.startsWith('sets/')).at(-1).url;
   tested.add(current);
@@ -168,9 +173,9 @@ async function main(){
   assert.equal(state('found.size'),10,current);
   assert.equal(state('phase'),'won');
  }
- assert.equal(tested.size,10);
- console.log('PASS: all 100 answer tiles contain visible edits and all 100 tap targets score.');
- console.log('PASS: ten-set rotation without repeats, including the cycle boundary.');
+ assert.equal(tested.size,setCount);
+ console.log('PASS: all 140 answer tiles contain visible edits and all 140 tap targets score.');
+ console.log('PASS: 14-set rotation without repeats, including the cycle boundary.');
  console.log('PASS: original engine plus upgrade: real canvas rendering, scoring, duplicate handling, answers, restart, timer expiry, manual ending, zoom and pinch suppression.');
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});

@@ -4,8 +4,8 @@
   else {root.BelanjawanRandom=api;api.install();}
 })(typeof window!=='undefined'?window:globalThis,function(){
   'use strict';
-  const SET_COUNT = 10;
-  const KEY = 'ibj-belanjawan-set-cycle-v6';
+  const SET_COUNT = 14;
+  const KEY = 'ibj-belanjawan-set-cycle-v7';
   function install(){
     if(typeof document==='undefined'||typeof artwork==='undefined')return;
     $('timed').checked=true;
@@ -17,7 +17,7 @@
         last=saved.last;
       }
     }catch{}
-    const intro=document.querySelector('header p');intro.textContent='Ilustrasi asal Belanjawan 2027. Terdapat 10 set, dengan 10 perbezaan dalam setiap set. Ketik perbezaan pada gambar bawah.';
+    const intro=document.querySelector('header p');intro.textContent='Ilustrasi asal Belanjawan 2027. Terdapat 14 set, dengan 10 perbezaan dalam setiap set. Ketik perbezaan pada gambar bawah.';
     const hint=document.createElement('p');hint.id='random-note';hint.textContent='Cari perubahan pada objek, papan tanda, aksesori, watak dan warna.';document.querySelector('.setup').after(hint);
     const label=document.createElement('p');label.id='round-info';$('game').prepend(label);
     const reveal=$('reveal');
@@ -40,7 +40,7 @@
       return remaining[0];
     }
     async function loadSet(id){
-      const response=await fetch('sets/'+id+'.json?v=12');
+      const response=await fetch('sets/'+id+'.json?v=14');
       if(!response.ok)throw Error('Set tidak dapat dimuatkan.');
       const {width,height,answers,atlas}=await response.json();
       if(width!==artwork.naturalWidth||height!==artwork.naturalHeight||answers?.length!==10)throw Error('Set tidak lengkap.');

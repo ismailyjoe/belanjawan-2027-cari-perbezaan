@@ -2,7 +2,7 @@
 
 Spot-the-difference game using the original Belanjawan illustration. `game-original.html` remains byte-for-byte unchanged (Git blob `7963ea0935a6ee1b1008e20e882907b2989e633a`).
 
-The ten comparison sets each contain ten randomly drawn edits across a pool of 20 locations. Any two sets differ in at least four locations. The artwork changes include object replacements, added details, accessories, signs, and colours. The game shuffles the ten sets and plays all of them before repeating on the same device.
+The original ten comparison sets are joined by all four test sets, with ten differences in each round. Any two sets differ in at least four locations. The artwork changes include object replacements, added details, accessories, signs, and colours. The game shuffles all 14 sets and plays each once before repeating on the same device.
 
 The original appears above the comparison image. The three-minute timer starts by default and can be switched off. Pinch zoom, the answer guide and the play counter remain available.
 
@@ -18,6 +18,6 @@ node --check crisp-differences.js
 node tests/original.test.cjs
 ```
 
-GitHub Actions runs the same checks. They verify the original asset hash, the visible edits and bounds of all 100 answer tiles, all 100 tap targets, set rotation, timer expiry, answers and pinch gestures.
+GitHub Actions runs the same checks. They verify the original asset hash, the visible edits and bounds of all 140 answer tiles, all 140 tap targets, set rotation, timer expiry, answers and pinch gestures.
 
 © 2026 IBJ. All rights reserved. Made by IBJ.
