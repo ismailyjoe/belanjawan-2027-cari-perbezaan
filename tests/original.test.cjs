@@ -11,7 +11,7 @@ async function main(){
  const art=await loadImage(imageData('artwork')),patches=await loadImage(imageData('colourPatches'));
  const native=createCanvas(art.width,art.height).getContext('2d');
  native.drawImage(art,0,0);
- const setCount=14;
+ const setCount=15;
  const layouts=[];
  const locations=new Set();
  for(let id=1;id<=setCount;id++){
@@ -43,7 +43,7 @@ async function main(){
   }
   assert.equal(nextOffset,image.height);
   const layout=new Set(answers.map(({location})=>location));
-  if(id>10){
+  if(id>10 && id<15){
    const tested=JSON.parse(fs.readFileSync('ujian/sets/'+(id-10)+'.json','utf8'));
    assert.deepEqual({width,height,answers,atlas},tested);
   }
@@ -174,8 +174,8 @@ async function main(){
   assert.equal(state('phase'),'won');
  }
  assert.equal(tested.size,setCount);
- console.log('PASS: all 140 answer tiles contain visible edits and all 140 tap targets score.');
- console.log('PASS: 14-set rotation without repeats, including the cycle boundary.');
+ console.log('PASS: all 150 answer tiles contain visible edits and all 150 tap targets score.');
+ console.log('PASS: 15-set rotation without repeats, including the cycle boundary.');
  console.log('PASS: original engine plus upgrade: real canvas rendering, scoring, duplicate handling, answers, restart, timer expiry, manual ending, zoom and pinch suppression.');
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});
