@@ -25,14 +25,14 @@
     reveal.setAttribute('aria-expanded','false');
     const stop=document.createElement('button');stop.id='stop-round';stop.textContent='Tamatkan pusingan';$('reveal').before(stop);
     const guide=document.createElement('section');guide.id='answer-guide';guide.hidden=true;const list=document.createElement('ol');list.id='answer-list';guide.append(list);$('game').append(guide);
-    const timeoutDialog=document.createElement('dialog');
-    timeoutDialog.id='timeout-dialog';
-    timeoutDialog.setAttribute('aria-labelledby','timeout-title');
-    timeoutDialog.setAttribute('aria-describedby','timeout-score');
-    timeoutDialog.innerHTML='<h2 id="timeout-title">Masa Tamat</h2><p id="timeout-score"></p><div class="timeout-actions"><button type="button" id="timeout-answers">Lihat jawapan</button><button type="button" id="timeout-restart">Pusingan baharu</button><button type="button" id="timeout-close">Tutup</button></div>';
-    $('game').append(timeoutDialog);
+    const resultsDialog=document.createElement('dialog');
+    resultsDialog.id='results-dialog';
+    resultsDialog.setAttribute('aria-labelledby','results-title');
+    resultsDialog.setAttribute('aria-describedby','results-score');
+    resultsDialog.innerHTML='<h2 id="results-title">Masa Tamat</h2><p id="results-score"></p><div class="results-actions"><button type="button" id="results-answers">Lihat jawapan</button><button type="button" id="results-restart">Pusingan baharu</button><button type="button" id="results-close">Tutup</button></div>';
+    $('game').append(resultsDialog);
     const footer=document.createElement('footer');footer.innerHTML='<p>Jumlah dimainkan: <b id="budget-count">—</b> · <a href="https://ismailyjoe.github.io/belanjawan-2027-game/landing.html">← Kembali ke Menu Utama</a></p><p>© 2026 IBJ. All rights reserved. Made by IBJ.</p>';document.querySelector('main').append(footer);
-    const style=document.createElement('style');style.textContent='#round-info{font-size:.84rem;font-weight:700;color:#536851}#random-note,footer{font-size:.87rem;color:#536851}footer{border-top:1px solid #d8d0bc;margin-top:25px;padding-top:10px}#answer-guide{border:1px solid #c6cfbb;border-radius:12px;padding:18px;margin-top:20px}#answer-list{padding-left:25px}#answer-list li{margin:0 0 10px;line-height:1.45}#answer-list small{display:block;color:#536851}button{min-height:42px}';style.textContent+='#timeout-dialog{box-sizing:border-box;width:min(28rem,calc(100% - 2rem));padding:1.4rem;border:1px solid #c6cfbb;border-radius:16px;background:#fffaf1;color:#24362e}#timeout-dialog::backdrop{background:rgba(22,37,29,.65)}#timeout-dialog h2{margin:0 0 .5rem}#timeout-dialog p{margin:0 0 1rem}.timeout-actions{display:flex;gap:.5rem;flex-wrap:wrap}';
+    const style=document.createElement('style');style.textContent='#round-info{font-size:.84rem;font-weight:700;color:#536851}#random-note,footer{font-size:.87rem;color:#536851}footer{border-top:1px solid #d8d0bc;margin-top:25px;padding-top:10px}#answer-guide{border:1px solid #c6cfbb;border-radius:12px;padding:18px;margin-top:20px}#answer-list{padding-left:25px}#answer-list li{margin:0 0 10px;line-height:1.45}#answer-list small{display:block;color:#536851}button{min-height:42px}';style.textContent+='#results-dialog{box-sizing:border-box;width:min(28rem,calc(100% - 2rem));padding:1.4rem;border:1px solid #c6cfbb;border-radius:16px;background:#fffaf1;color:#24362e}#results-dialog::backdrop{background:rgba(22,37,29,.65)}#results-dialog h2{margin:0 0 .5rem}#results-dialog p{margin:0 0 1rem}.results-actions{display:flex;gap:.5rem;flex-wrap:wrap}';
     document.head.append(style);
     function region(p){return (p.y<250?'Bahagian atas':p.y<500?'Bahagian tengah':'Bahagian bawah')+' · '+(p.x<328?'kiri':p.x<656?'tengah':'kanan');}
     function nextSet(){
@@ -86,9 +86,10 @@
       $('status').textContent=won?'Tahniah! Semua 10 perbezaan ditemui.':ended?'Pusingan ditamatkan. '+found.size+' daripada 10 ditemui.':'Masa tamat. '+found.size+' daripada 10 ditemui.';
       reveal.hidden=false;reveal.textContent='Lihat jawapan pusingan ini';
       $('restart').textContent='Pemain seterusnya';
-      if(phase==='expired'){
-        $('timeout-score').textContent=found.size+' daripada '+total+' perbezaan ditemui.';
-        timeoutDialog.showModal();
+      if(won||phase==='expired'){
+        $('results-title').textContent=won?'Tahniah!':'Masa Tamat';
+        $('results-score').textContent=found.size+' daripada '+total+' perbezaan ditemui.';
+        resultsDialog.showModal();
       }
     };
     guess=function(x,y){
@@ -153,10 +154,10 @@
       list.replaceChildren();
       sets[round].forEach(i=>{const p=points[i],li=document.createElement('li'),small=document.createElement('small');li.textContent=p.label;small.textContent=region(p)+' · '+(found.has(i)?'Ditemui':'Belum ditemui');li.append(small);list.append(li);});draw();
     };
-    $('timeout-close').onclick=()=>timeoutDialog.close();
-    $('timeout-restart').onclick=()=>{timeoutDialog.close();return begin();};
-    $('timeout-answers').onclick=()=>{
-      timeoutDialog.close();
+    $('results-close').onclick=()=>resultsDialog.close();
+    $('results-restart').onclick=()=>{resultsDialog.close();return begin();};
+    $('results-answers').onclick=()=>{
+      resultsDialog.close();
       reveal.onclick();
       guide.scrollIntoView({block:'nearest'});
     };

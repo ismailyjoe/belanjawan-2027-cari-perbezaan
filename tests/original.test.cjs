@@ -110,7 +110,7 @@ async function main(){
   return n;
  }
  for(const m of html.matchAll(/id="([^"]+)"/g))nodes[m[1]]=makeNode(['top','bottom'].includes(m[1]));
- for(const id of ['budget-count','random-note','round-info','stop-round','answer-guide','answer-list','timeout-score','timeout-answers','timeout-restart','timeout-close'])nodes[id]=makeNode();
+ for(const id of ['budget-count','random-note','round-info','stop-round','answer-guide','answer-list','results-title','results-score','results-answers','results-restart','results-close'])nodes[id]=makeNode();
  const extra={'header p':makeNode(),'.setup':makeNode(),main:makeNode()};
  const document={getElementById:id=>nodes[id],createElement:tag=>{
   const n=makeNode(tag==='canvas');
@@ -136,9 +136,12 @@ async function main(){
  tap(selection[0]);assert.equal(state('found.size'),1);tap(selection[0]);assert.equal(state('found.size'),1,'No double counting');
  for(const p of selection.slice(1))tap(p);
  assert.equal(state('phase'),'won');assert.equal(state('found.size'),10);
+ assert.equal(nodes['results-dialog'].open,true);
+ assert.equal(nodes['results-title'].textContent,'Tahniah!');
+ assert.equal(nodes['results-score'].textContent,'10 daripada 10 perbezaan ditemui.');
  assert.equal(nodes['answer-guide'].hidden,true);
  assert.equal(nodes.reveal['aria-expanded'],'false');
- click('reveal');assert.equal(state('answers'),true);assert.equal(nodes['answer-list'].children.length,10);
+ click('results-answers');assert.equal(state('answers'),true);assert.equal(nodes['answer-list'].children.length,10);
  assert.equal(nodes.reveal['aria-expanded'],'true');
  assert.equal(nodes.reveal.hidden,false);
  click('reveal');assert.equal(state('answers'),false);assert.equal(nodes['answer-guide'].hidden,true);
@@ -147,12 +150,13 @@ async function main(){
  await click('restart');assert.notEqual(requests.filter(r=>r.url.startsWith('sets/'))[0].url,requests.filter(r=>r.url.startsWith('sets/'))[1].url);
  assert.equal(state('found.size'),0);assert.equal(state('answers'),false);assert.equal(nodes['answer-guide'].hidden,true);
  nodes.timed.checked=true;await click('restart');assert.equal(nodes.time.textContent,'03:00');now+=179999;[...intervals.values()].forEach(f=>f());assert.equal(state('phase'),'playing');assert.equal(nodes.time.textContent,'00:01');now+=1;[...intervals.values()].forEach(f=>f());assert.equal(state('phase'),'expired');assert.equal(nodes.time.textContent,'00:00');
- assert.equal(nodes['timeout-dialog'].open,true);
- assert.equal(nodes['timeout-score'].textContent,'0 daripada 10 perbezaan ditemui.');
- click('timeout-answers');assert.equal(nodes['timeout-dialog'].open,false);assert.equal(nodes['answer-guide'].hidden,false);
+ assert.equal(nodes['results-dialog'].open,true);
+ assert.equal(nodes['results-title'].textContent,'Masa Tamat');
+ assert.equal(nodes['results-score'].textContent,'0 daripada 10 perbezaan ditemui.');
+ click('results-answers');assert.equal(nodes['results-dialog'].open,false);assert.equal(nodes['answer-guide'].hidden,false);
  const before=state('found.size');tap(state('points[sets[round][0]]'));assert.equal(state('found.size'),before);
  nodes.timed.checked=false;await click('restart');now+=180000;[...intervals.values()].forEach(f=>f());assert.equal(state('phase'),'playing','Untimed option still works');assert.equal(nodes.time.hidden,true);nodes.timed.checked=true;
- await click('restart');click('stop-round');assert.equal(state('phase'),'ended');click('reveal');assert.equal(nodes['answer-list'].children.length,10);
+ await click('restart');click('stop-round');assert.equal(state('phase'),'ended');assert.equal(nodes['results-dialog'].open,false);click('reveal');assert.equal(nodes['answer-list'].children.length,10);
  await click('restart');nodes.in.onclick();assert.equal(state('zoom'),1.5);nodes.reset.onclick();assert.equal(state('zoom'),1);
  // A cancelled/pinched gesture cannot become an answer.
  const target=state('points[sets[round][0]]'),canvas=nodes.bottom;
@@ -176,6 +180,7 @@ async function main(){
   for(const p of state('points'))tap(p);
   assert.equal(state('found.size'),10,current);
   assert.equal(state('phase'),'won');
+  click('results-close');
  }
  assert.equal(tested.size,setCount);
  console.log('PASS: all 170 answer tiles contain visible edits and all 170 tap targets score.');
