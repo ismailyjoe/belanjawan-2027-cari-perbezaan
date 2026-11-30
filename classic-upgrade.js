@@ -4,8 +4,8 @@
   else {root.BelanjawanRandom=api;api.install();}
 })(typeof window!=='undefined'?window:globalThis,function(){
   'use strict';
-  const SET_COUNT = 16;
-  const KEY = 'ibj-belanjawan-set-cycle-v9';
+  const SET_COUNT = 17;
+  const KEY = 'ibj-belanjawan-set-cycle-v10';
   function install(){
     if(typeof document==='undefined'||typeof artwork==='undefined')return;
     $('timed').checked=true;
@@ -17,7 +17,7 @@
         last=saved.last;
       }
     }catch{}
-    const intro=document.querySelector('header p');intro.textContent='Ilustrasi asal Belanjawan 2027. Terdapat 16 set, dengan 10 perbezaan dalam setiap set. Ketik perbezaan pada gambar bawah.';
+    const intro=document.querySelector('header p');intro.textContent='Ilustrasi asal Belanjawan 2027. Terdapat 17 set, dengan 10 perbezaan dalam setiap set. Ketik perbezaan pada gambar bawah.';
     const hint=document.createElement('p');hint.id='random-note';hint.textContent='Cari perubahan pada objek, papan tanda, aksesori, watak dan warna.';document.querySelector('.setup').after(hint);
     const label=document.createElement('p');label.id='round-info';$('game').prepend(label);
     const reveal=$('reveal');
@@ -25,8 +25,15 @@
     reveal.setAttribute('aria-expanded','false');
     const stop=document.createElement('button');stop.id='stop-round';stop.textContent='Tamatkan pusingan';$('reveal').before(stop);
     const guide=document.createElement('section');guide.id='answer-guide';guide.hidden=true;const list=document.createElement('ol');list.id='answer-list';guide.append(list);$('game').append(guide);
+    const timeoutDialog=document.createElement('dialog');
+    timeoutDialog.id='timeout-dialog';
+    timeoutDialog.setAttribute('aria-labelledby','timeout-title');
+    timeoutDialog.setAttribute('aria-describedby','timeout-score');
+    timeoutDialog.innerHTML='<h2 id="timeout-title">Masa Tamat</h2><p id="timeout-score"></p><div class="timeout-actions"><button type="button" id="timeout-answers">Lihat jawapan</button><button type="button" id="timeout-restart">Pusingan baharu</button><button type="button" id="timeout-close">Tutup</button></div>';
+    $('game').append(timeoutDialog);
     const footer=document.createElement('footer');footer.innerHTML='<p>Jumlah dimainkan: <b id="budget-count">—</b> · <a href="https://ismailyjoe.github.io/belanjawan-2027-game/landing.html">← Kembali ke Menu Utama</a></p><p>© 2026 IBJ. All rights reserved. Made by IBJ.</p>';document.querySelector('main').append(footer);
-    const style=document.createElement('style');style.textContent='#round-info{font-size:.84rem;font-weight:700;color:#536851}#random-note,footer{font-size:.87rem;color:#536851}footer{border-top:1px solid #d8d0bc;margin-top:25px;padding-top:10px}#answer-guide{border:1px solid #c6cfbb;border-radius:12px;padding:18px;margin-top:20px}#answer-list{padding-left:25px}#answer-list li{margin:0 0 10px;line-height:1.45}#answer-list small{display:block;color:#536851}button{min-height:42px}';document.head.append(style);
+    const style=document.createElement('style');style.textContent='#round-info{font-size:.84rem;font-weight:700;color:#536851}#random-note,footer{font-size:.87rem;color:#536851}footer{border-top:1px solid #d8d0bc;margin-top:25px;padding-top:10px}#answer-guide{border:1px solid #c6cfbb;border-radius:12px;padding:18px;margin-top:20px}#answer-list{padding-left:25px}#answer-list li{margin:0 0 10px;line-height:1.45}#answer-list small{display:block;color:#536851}button{min-height:42px}';style.textContent+='#timeout-dialog{box-sizing:border-box;width:min(28rem,calc(100% - 2rem));padding:1.4rem;border:1px solid #c6cfbb;border-radius:16px;background:#fffaf1;color:#24362e}#timeout-dialog::backdrop{background:rgba(22,37,29,.65)}#timeout-dialog h2{margin:0 0 .5rem}#timeout-dialog p{margin:0 0 1rem}.timeout-actions{display:flex;gap:.5rem;flex-wrap:wrap}';
+    document.head.append(style);
     function region(p){return (p.y<250?'Bahagian atas':p.y<500?'Bahagian tengah':'Bahagian bawah')+' · '+(p.x<328?'kiri':p.x<656?'tengah':'kanan');}
     function nextSet(){
       if(!remaining.length){
@@ -79,6 +86,10 @@
       $('status').textContent=won?'Tahniah! Semua 10 perbezaan ditemui.':ended?'Pusingan ditamatkan. '+found.size+' daripada 10 ditemui.':'Masa tamat. '+found.size+' daripada 10 ditemui.';
       reveal.hidden=false;reveal.textContent='Lihat jawapan pusingan ini';
       $('restart').textContent='Pemain seterusnya';
+      if(phase==='expired'){
+        $('timeout-score').textContent=found.size+' daripada '+total+' perbezaan ditemui.';
+        timeoutDialog.showModal();
+      }
     };
     guess=function(x,y){
       timeTick();
@@ -141,6 +152,13 @@
       if(!answers){draw();return;}
       list.replaceChildren();
       sets[round].forEach(i=>{const p=points[i],li=document.createElement('li'),small=document.createElement('small');li.textContent=p.label;small.textContent=region(p)+' · '+(found.has(i)?'Ditemui':'Belum ditemui');li.append(small);list.append(li);});draw();
+    };
+    $('timeout-close').onclick=()=>timeoutDialog.close();
+    $('timeout-restart').onclick=()=>{timeoutDialog.close();return begin();};
+    $('timeout-answers').onclick=()=>{
+      timeoutDialog.close();
+      reveal.onclick();
+      guide.scrollIntoView({block:'nearest'});
     };
     const counterURL='https://belanjawan-2027-games-default-rtdb.asia-southeast1.firebasedatabase.app/counters/cari_perbezaan.json';
     async function count(increment){try{const r=await fetch(counterURL,increment?{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({'.sv':{increment:1}})}:{cache:'no-store'});if(!r.ok)return;const value=await r.json();if(typeof value==='number')$('budget-count').textContent=new Intl.NumberFormat('ms-MY').format(value);}catch{}}

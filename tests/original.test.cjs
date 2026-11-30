@@ -11,7 +11,7 @@ async function main(){
  const art=await loadImage(imageData('artwork')),patches=await loadImage(imageData('colourPatches'));
  const native=createCanvas(art.width,art.height).getContext('2d');
  native.drawImage(art,0,0);
- const setCount=16;
+ const setCount=17;
  const layouts=[];
  const locations=new Set();
  for(let id=1;id<=setCount;id++){
@@ -100,6 +100,7 @@ async function main(){
  const nodes={},intervals=new Map(),memory=new Map(),requests=[];let now=0,nextSeed=9900;
  class Element{
   constructor(){this.children=[];this.listeners={};this.hidden=false;this.disabled=false;this.checked=false;this.textContent='';}
+  showModal(){this.open=true;}close(){this.open=false;}scrollIntoView(){}
   append(...a){this.children.push(...a);}prepend(...a){this.children.unshift(...a);}after(){}before(){}replaceChildren(...a){this.children=a;}
   addEventListener(k,f){this.listeners[k]=f;}setPointerCapture(){}setAttribute(k,v){this[k]=v;}
  }
@@ -109,7 +110,7 @@ async function main(){
   return n;
  }
  for(const m of html.matchAll(/id="([^"]+)"/g))nodes[m[1]]=makeNode(['top','bottom'].includes(m[1]));
- for(const id of ['budget-count','random-note','round-info','stop-round','answer-guide','answer-list'])nodes[id]=makeNode();
+ for(const id of ['budget-count','random-note','round-info','stop-round','answer-guide','answer-list','timeout-score','timeout-answers','timeout-restart','timeout-close'])nodes[id]=makeNode();
  const extra={'header p':makeNode(),'.setup':makeNode(),main:makeNode()};
  const document={getElementById:id=>nodes[id],createElement:tag=>{
   const n=makeNode(tag==='canvas');
@@ -146,6 +147,9 @@ async function main(){
  await click('restart');assert.notEqual(requests.filter(r=>r.url.startsWith('sets/'))[0].url,requests.filter(r=>r.url.startsWith('sets/'))[1].url);
  assert.equal(state('found.size'),0);assert.equal(state('answers'),false);assert.equal(nodes['answer-guide'].hidden,true);
  nodes.timed.checked=true;await click('restart');assert.equal(nodes.time.textContent,'03:00');now+=179999;[...intervals.values()].forEach(f=>f());assert.equal(state('phase'),'playing');assert.equal(nodes.time.textContent,'00:01');now+=1;[...intervals.values()].forEach(f=>f());assert.equal(state('phase'),'expired');assert.equal(nodes.time.textContent,'00:00');
+ assert.equal(nodes['timeout-dialog'].open,true);
+ assert.equal(nodes['timeout-score'].textContent,'0 daripada 10 perbezaan ditemui.');
+ click('timeout-answers');assert.equal(nodes['timeout-dialog'].open,false);assert.equal(nodes['answer-guide'].hidden,false);
  const before=state('found.size');tap(state('points[sets[round][0]]'));assert.equal(state('found.size'),before);
  nodes.timed.checked=false;await click('restart');now+=180000;[...intervals.values()].forEach(f=>f());assert.equal(state('phase'),'playing','Untimed option still works');assert.equal(nodes.time.hidden,true);nodes.timed.checked=true;
  await click('restart');click('stop-round');assert.equal(state('phase'),'ended');click('reveal');assert.equal(nodes['answer-list'].children.length,10);
@@ -174,8 +178,8 @@ async function main(){
   assert.equal(state('phase'),'won');
  }
  assert.equal(tested.size,setCount);
- console.log('PASS: all 160 answer tiles contain visible edits and all 160 tap targets score.');
- console.log('PASS: 16-set rotation without repeats, including the cycle boundary.');
+ console.log('PASS: all 170 answer tiles contain visible edits and all 170 tap targets score.');
+ console.log('PASS: 17-set rotation without repeats, including the cycle boundary.');
  console.log('PASS: original engine plus upgrade: real canvas rendering, scoring, duplicate handling, answers, restart, timer expiry, manual ending, zoom and pinch suppression.');
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});
