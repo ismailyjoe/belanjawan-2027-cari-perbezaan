@@ -37,7 +37,7 @@
     const hintButton=document.createElement('button');
     hintButton.id='round-hint';
     hintButton.type='button';
-    stop.before(hintButton);
+    $('time').after(hintButton);
     let hintsLeft=2, hintTarget=null, hintTimer;
     const hinted=new Set();
 
