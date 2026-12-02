@@ -106,13 +106,19 @@
         const c=canvas.getContext('2d');c.setTransform(zoom,0,0,zoom,-offsetX,-offsetY);c.drawImage(panel===1?comparison:artwork,0,0,W,H);
         if(hintTarget!==null){
           const p=points[hintTarget];
-          const x=p.x<328?0:p.x<656?328:656;
-          const y=p.y<250?0:p.y<500?250:500;
+          const left=p.x<328?0:p.x<656?328:656;
+          const top=p.y<250?0:p.y<500?250:500;
+          const cellWidth=Math.min(328,W-left);
+          const cellHeight=Math.min(250,H-top);
+          const width=cellWidth*.75;
+          const height=cellHeight*.75;
+          const x=left+(p.x-left)*.25;
+          const y=top+(p.y-top)*.25;
           c.save();
           c.fillStyle='rgba(255,213,74,.32)';
-          c.fillRect(x,y,Math.min(328,W-x),Math.min(250,H-y));
+          c.fillRect(x,y,width,height);
           c.strokeStyle='#ffc928';c.lineWidth=5/zoom;
-          c.strokeRect(x+3,y+3,Math.min(328,W-x)-6,Math.min(250,H-y)-6);
+          c.strokeRect(x+3,y+3,width-6,height-6);
           c.restore();
         }
         sets[round].forEach((i,n)=>{
