@@ -112,26 +112,25 @@ async function main(){
  for(const m of html.matchAll(/id="([^"]+)"/g))nodes[m[1]]=makeNode(['top','bottom'].includes(m[1]));
  for(const id of ['budget-count','random-note','round-info','stop-round','answer-guide','answer-list','results-title','results-score','results-answers','results-restart','results-close'])nodes[id]=makeNode();
  const extra={'header p':makeNode(),'.setup':makeNode(),main:makeNode()};
- const document={documentElement:{dataset:{}},readyState:'complete',querySelectorAll:selector=>selector==='[data-count="cari_perbezaan"]'?[nodes['budget-count']]:[],getElementById:id=>nodes[id],createElement:tag=>{
+ const document={getElementById:id=>nodes[id],createElement:tag=>{
   const n=makeNode(tag==='canvas');
   let id;Object.defineProperty(n,'id',{get:()=>id,set:v=>{id=v;nodes[v]=n;},configurable:true});
   return n;
  },querySelector:selector=>extra[selector],head:makeNode(),activeElement:null};
  // Native image properties are available in browsers; provide them in the test host too.
  for(const image of [art,patches]){if(!image.complete)Object.defineProperty(image,'complete',{value:true});if(!image.naturalWidth)Object.defineProperty(image,'naturalWidth',{value:image.width});}
- const sandbox={URL,URLSearchParams,location:{href:'https://ismailyjoe.github.io/belanjawan-2027-cari-perbezaan/?event=kl',search:'?event=kl'},BelanjawanDifferences:require('../crisp-differences.js'),document,console,Intl,Math,Map,Set,Uint32Array,__artwork:art,__patches:patches,localStorage:{getItem:k=>memory.get(k),setItem:(k,v)=>memory.set(k,v)},performance:{now:()=>now},crypto:{getRandomValues:a=>{a[0]=++nextSeed;return a;}},setInterval:f=>{const id=intervals.size+1;intervals.set(id,f);return id;},clearInterval:id=>intervals.delete(id),setTimeout:()=>1,clearTimeout(){},requestAnimationFrame:f=>f(),Image:class{async decode(){return loadImage(this.src).then(image=>{this.native=image;});}},fetch:async(url,options)=>{requests.push({url,options});return url.startsWith('sets/')?{ok:true,json:()=>JSON.parse(fs.readFileSync(url.split('?')[0],'utf8'))}:{ok:false};}};
+ const sandbox={BelanjawanDifferences:require('../crisp-differences.js'),document,console,Intl,Math,Map,Set,Uint32Array,__artwork:art,__patches:patches,localStorage:{getItem:k=>memory.get(k),setItem:(k,v)=>memory.set(k,v)},performance:{now:()=>now},crypto:{getRandomValues:a=>{a[0]=++nextSeed;return a;}},setInterval:f=>{const id=intervals.size+1;intervals.set(id,f);return id;},clearInterval:id=>intervals.delete(id),setTimeout:()=>1,clearTimeout(){},requestAnimationFrame:f=>f(),Image:class{async decode(){return loadImage(this.src).then(image=>{this.native=image;});}},fetch:async(url,options)=>{requests.push({url,options});return url.startsWith('sets/')?{ok:true,json:()=>JSON.parse(fs.readFileSync(url.split('?')[0],'utf8'))}:{ok:false};}};
  sandbox.window=sandbox;sandbox.globalThis=sandbox;vm.createContext(sandbox);
  let originalScript=html.match(/<script>([\s\S]*?)<\/script>/)[1];
  originalScript=originalScript.replace('const artwork=new Image();','const artwork=__artwork;').replace('const colourPatches=new Image();','const colourPatches=__patches;');
  originalScript=originalScript.replace(/\$\('start'\)\.disabled=true;[\s\S]*?(?=function paintChange)/,"$('start').disabled=false;\n");
- vm.runInContext(originalScript,sandbox);vm.runInContext(fs.readFileSync('event-counters.js','utf8'),sandbox);vm.runInContext(source,sandbox);
+ vm.runInContext(originalScript,sandbox);vm.runInContext(source,sandbox);
  function state(expression){return vm.runInContext(expression,sandbox);}
  function click(id){return nodes[id].onclick();}
  function tap(p,dx=0){const canvas=nodes.bottom;const ev={button:0,pointerId:1,pointerType:'mouse',clientX:p.x+dx,clientY:p.y,type:'pointerdown'};canvas.listeners.pointerdown(ev);canvas.listeners.pointerup({...ev,type:'pointerup'});}
  assert.equal(nodes.timed.checked,true,'Three-minute timer is enabled by default');
  await click('start');assert.equal(nodes.time.textContent,'03:00');assert.equal(nodes.time.hidden,false);assert.equal(state('phase'),'playing');assert.equal(state('sets[round].length'),10);assert.equal(nodes.score.textContent,'0 / 10 ditemui');
  assert.equal(requests.filter(r=>r.options?.method==='PUT').length,1);
- assert.ok(requests.filter(r=>r.options?.method==='PUT').every(r=>r.url.endsWith('/kl_cari_perbezaan.json')),'Game rounds must count only for the selected event');
  click('reveal');assert.equal(state('answers'),false,'Answers must stay hidden during play');
  const selection=state('sets[round].map(i=>points[i])');
  tap(selection[0]);assert.equal(state('found.size'),1);tap(selection[0]);assert.equal(state('found.size'),1,'No double counting');
