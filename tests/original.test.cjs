@@ -132,8 +132,14 @@ async function main(){
  await click('start');assert.equal(nodes.time.textContent,'03:00');assert.equal(nodes.time.hidden,false);assert.equal(state('phase'),'playing');assert.equal(state('sets[round].length'),10);assert.equal(nodes.score.textContent,'0 / 10 ditemui');
  assert.equal(requests.filter(r=>r.options?.method==='PUT').length,1);
  click('reveal');assert.equal(state('answers'),false,'Answers must stay hidden during play');
+ assert.equal(nodes['round-hint'].textContent,'Petunjuk (2)');
+ click('round-hint');assert.equal(nodes['round-hint'].textContent,'Petunjuk (1)');
+ assert.equal(nodes['round-hint'].disabled,true);
+ assert.equal(state('found.size'),0);
  const selection=state('sets[round].map(i=>points[i])');
  tap(selection[0]);assert.equal(state('found.size'),1);tap(selection[0]);assert.equal(state('found.size'),1,'No double counting');
+ assert.equal(nodes['round-hint'].disabled,false);
+ click('round-hint');assert.equal(nodes['round-hint'].textContent,'Petunjuk (0)');
  for(const p of selection.slice(1))tap(p);
  assert.equal(state('phase'),'won');assert.equal(state('found.size'),10);
  assert.equal(nodes['results-dialog'].open,true);
@@ -148,6 +154,7 @@ async function main(){
  assert.equal(nodes.reveal['aria-expanded'],'false');
  click('reveal');assert.equal(state('answers'),true);assert.equal(nodes['answer-list'].children.length,10);
  await click('restart');assert.notEqual(requests.filter(r=>r.url.startsWith('sets/'))[0].url,requests.filter(r=>r.url.startsWith('sets/'))[1].url);
+ assert.equal(nodes['round-hint'].textContent,'Petunjuk (2)');
  assert.equal(state('found.size'),0);assert.equal(state('answers'),false);assert.equal(nodes['answer-guide'].hidden,true);
  nodes.timed.checked=true;await click('restart');assert.equal(nodes.time.textContent,'03:00');now+=179999;[...intervals.values()].forEach(f=>f());assert.equal(state('phase'),'playing');assert.equal(nodes.time.textContent,'00:01');now+=1;[...intervals.values()].forEach(f=>f());assert.equal(state('phase'),'expired');assert.equal(nodes.time.textContent,'00:00');
  assert.equal(nodes['results-dialog'].open,true);

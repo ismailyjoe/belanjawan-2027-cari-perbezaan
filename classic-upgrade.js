@@ -34,6 +34,40 @@
     const footer=document.createElement('footer');footer.innerHTML='<p>Jumlah dimainkan: <b id="budget-count">—</b> · <a href="https://ismailyjoe.github.io/belanjawan-2027-game/landing.html">← Kembali ke Menu Utama</a></p><p>© 2026 IBJ. All rights reserved. Made by IBJ.</p>';document.querySelector('main').append(footer);
     const style=document.createElement('style');style.textContent='#round-info{font-size:.84rem;font-weight:700;color:#536851}#random-note,footer{font-size:.87rem;color:#536851}footer{border-top:1px solid #d8d0bc;margin-top:25px;padding-top:10px}#answer-guide{border:1px solid #c6cfbb;border-radius:12px;padding:18px;margin-top:20px}#answer-list{padding-left:25px}#answer-list li{margin:0 0 10px;line-height:1.45}#answer-list small{display:block;color:#536851}button{min-height:42px}';style.textContent+='#results-dialog{box-sizing:border-box;width:min(28rem,calc(100% - 2rem));padding:1.4rem;border:1px solid #c6cfbb;border-radius:16px;background:#fffaf1;color:#24362e}#results-dialog::backdrop{background:rgba(22,37,29,.65)}#results-dialog h2{margin:0 0 .5rem}#results-dialog p{margin:0 0 1rem}.results-actions{display:flex;gap:.5rem;flex-wrap:wrap}';
     document.head.append(style);
+    const hintButton=document.createElement('button');
+    hintButton.id='round-hint';
+    hintButton.type='button';
+    stop.before(hintButton);
+    let hintsLeft=2, hintTarget=null, hintTimer;
+    const hinted=new Set();
+
+    function clearHint(){
+      clearTimeout(hintTimer);
+      hintTarget=null;
+    }
+
+    function updateHints(){
+      hintButton.textContent='Petunjuk ('+hintsLeft+')';
+      hintButton.disabled=phase!=='playing'||hintsLeft===0||hintTarget!==null;
+    }
+
+    hintButton.onclick=()=>{
+      timeTick();
+      if(hintButton.disabled)return;
+      const unfound=sets[round].filter(i=>!found.has(i));
+      hintTarget=unfound.find(i=>!hinted.has(i))??unfound[0];
+      if(hintTarget===undefined){hintTarget=null;return;}
+      hinted.add(hintTarget);
+      hintsLeft--;
+      zoom=1;offsetX=offsetY=0;
+      $('status').textContent='Cari perbezaan di kawasan diserlahkan. '+region(points[hintTarget])+'.';
+      updateHints();draw();
+      hintTimer=setTimeout(()=>{
+        clearHint();updateHints();draw();
+        $('status').textContent='Teruskan mencari perbezaan.';
+      },3200);
+    };
+
     function region(p){return (p.y<250?'Bahagian atas':p.y<500?'Bahagian tengah':'Bahagian bawah')+' · '+(p.x<328?'kiri':p.x<656?'tengah':'kanan');}
     function nextSet(){
       if(!remaining.length){
@@ -70,6 +104,17 @@
       if(round<0)return;
       canvases.forEach((canvas,panel)=>{
         const c=canvas.getContext('2d');c.setTransform(zoom,0,0,zoom,-offsetX,-offsetY);c.drawImage(panel===1?comparison:artwork,0,0,W,H);
+        if(hintTarget!==null){
+          const p=points[hintTarget];
+          const x=p.x<328?0:p.x<656?328:656;
+          const y=p.y<250?0:p.y<500?250:500;
+          c.save();
+          c.fillStyle='rgba(255,213,74,.32)';
+          c.fillRect(x,y,Math.min(328,W-x),Math.min(250,H-y));
+          c.strokeStyle='#ffc928';c.lineWidth=5/zoom;
+          c.strokeRect(x+3,y+3,Math.min(328,W-x)-6,Math.min(250,H-y)-6);
+          c.restore();
+        }
         sets[round].forEach((i,n)=>{
           const p=points[i];if(!found.has(i)&&!answers)return;
           const color=found.has(i)?'#086648':'#a94f15';ring(c,p.x,p.y,p.r+7,color);
@@ -83,6 +128,7 @@
     finish=function(won,ended=false){
       if(phase!=='playing')return;
       phase=won?'won':ended?'ended':'expired';clearInterval(clock);stop.disabled=true;
+      clearHint();updateHints();draw();
       $('status').textContent=won?'Tahniah! Semua 10 perbezaan ditemui.':ended?'Pusingan ditamatkan. '+found.size+' daripada 10 ditemui.':'Masa tamat. '+found.size+' daripada 10 ditemui.';
       reveal.hidden=false;reveal.textContent='Lihat jawapan pusingan ini';
       $('restart').textContent='Pemain seterusnya';
@@ -103,6 +149,7 @@
       if(closest!==null){
         if(found.has(closest))return;
         found.add(closest);updateScore();miss=null;
+        if(closest===hintTarget){clearHint();updateHints();}
         $('status').textContent='Perbezaan ditemui!';
         if(found.size===total)finish(true);
         draw();
@@ -123,6 +170,7 @@
         remaining.shift();last=id;
         try{localStorage.setItem(KEY,JSON.stringify({remaining,last}));}catch{}
         clearInterval(clock);clearTimeout(missTimer);
+        clearHint();hintsLeft=2;hinted.clear();
         comparison=image;round=0;
         points.splice(0,points.length,...areas);sets[0]=areas.map((_,i)=>i);
         found=new Set();phase='playing';answers=false;miss=null;cursor=null;deadline=0;zoom=1;offsetX=offsetY=0;roundToken++;sequence++;
@@ -130,7 +178,7 @@
         $('time').hidden=!$('timed').checked;$('time').textContent='03:00';
         label.textContent='Pusingan '+sequence+' · 10 perbezaan';
         $('status').textContent='Cubit untuk zum dan seret gambar untuk mengalih pandangan.';
-        updateScore();draw();if($('timed').checked){deadline=performance.now()+180000;timeTick();clock=setInterval(timeTick,100);}
+        updateHints();updateScore();draw();if($('timed').checked){deadline=performance.now()+180000;timeTick();clock=setInterval(timeTick,100);}
         count(true);
       }catch{
         const message='Set gagal dimuatkan. Cuba lagi.';
