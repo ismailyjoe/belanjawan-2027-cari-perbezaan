@@ -9,7 +9,7 @@
     const original=(await response.text()).replace('Had masa 5 minit','Had masa 3 minit');
     if(!original.includes('function begin(){')||!original.includes("artwork.src='data:image/"))throw Error('Fail permainan tidak lengkap.');
     const upgraded=original+'<style>header p:first-of-type{display:none}</style>'+'<scr'+'ipt src="classic-upgrade.js?v=21"></scr'+'ipt>';
-    document.open();document.write(upgraded);document.close();
+    document.open();document.write(upgraded + "\u003cscript>\n(() => {\n  const home = 'https://ismailyjoe.github.io/belanjawan-2027-game/';\n  const events = new Map([['kl','kl.html'],['manjung','kampar.html'],['papar','papar.html']]);\n  let page = events.get(new URLSearchParams(location.search).get('event'));\n  if (!page && document.referrer) {\n    try {\n      const previous = new URL(document.referrer);\n      page = [...events.values()].find(file => previous.origin + previous.pathname === home + file);\n    } catch {}\n  }\n  const picker = home + 'landing.html';\n  for (const link of document.querySelectorAll('a[href]')) {\n    if (link.href === picker) {\n      link.href = home + (page || 'landing.html');\n      link.target = '_self';\n    }\n  }\n})();\n\u003c/script>");document.close();
   }catch(error){
     const notice=document.getElementById('loading');
     if(notice){notice.textContent='Permainan gagal dimuatkan. Sila muat semula halaman. ';const link=document.createElement('a');link.href='game-original.html';link.textContent='Buka versi asal';notice.append(link);}
